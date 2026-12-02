@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prototype OpenTURNS coupling (`examples/openturns/`, not part of the API): an fz model
+  becomes an `ot.Function`, each OpenTURNS sample one `fzr` run. See `doc/openturns.md`.
 - Agent skill: the `ssh://` syntax is shown as `ssh://user@host[:port]/command` (key auth);
   a password in the URI still works but fz warns against it.
 - Claude Code plugin moved to `plugins/fz/` (skill now in `plugins/fz/skills/fz/`, slash
