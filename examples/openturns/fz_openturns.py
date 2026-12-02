@@ -88,8 +88,17 @@ class _FzBatch:
 
     def _calculators(self):
         calcs = self.calculators
-        if calcs is None or not self.reuse or not any(self.results_dir.glob("batch_*")):
+        if not self.reuse or not any(self.results_dir.glob("batch_*")):
             return calcs
+        if calcs is None:
+            # Resolve the default as fzr does (calculators of .fz/calculators/ supporting
+            # the model, else local sh://), so the cache can be put in front of it.
+            # Private fz helpers: acceptable in this prototype, to replace if it moves to fz/.
+            from fz.core import _resolve_model
+            from fz.helpers import _resolve_calculators_arg
+            model = _resolve_model(self.model)
+            model_id = model.get("id") if isinstance(model, dict) else None
+            calcs = _resolve_calculators_arg(None, model_name=model_id)
         if isinstance(calcs, (str, dict)):
             calcs = [calcs]
         return [f"cache://{self.results_dir.as_posix()}/batch_*"] + list(calcs)
@@ -130,7 +139,14 @@ class _FzBatch:
 
         Yu = [[_to_float(v) for v in row] for row in res[self.output_names].itertuples(index=False)]
 
-        failed = [i for i, y in enumerate(Yu) if any(math.isnan(v) for v in y)]
+        # A case can write its outputs and still fail (non-zero exit, timeout): fzr parses
+        # them and keeps the failed status. Any status other than "done" is a failure.
+        statuses = list(res["status"]) if "status" in res.columns else [None] * len(Yu)
+        failed = [i for i, y in enumerate(Yu)
+                  if any(math.isnan(v) for v in y)
+                  or (statuses[i] is not None and statuses[i] != "done")]
+        for i in failed:
+            Yu[i] = [math.nan] * len(self.output_names)
         if failed and self.on_failure == "raise":
             detail = []
             for i in failed[:5]:
@@ -138,7 +154,7 @@ class _FzBatch:
                 error = res["error"].iloc[i] if "error" in res.columns else ""
                 detail.append(f"  {dict(zip(self.input_names, unique[i]))}: {status} {error}")
             raise FzFunctionError(
-                f"{len(failed)}/{len(unique)} case(s) without output in {batch_dir}:\n"
+                f"{len(failed)}/{len(unique)} case(s) failed or without output in {batch_dir}:\n"
                 + "\n".join(detail)
             )
         return [list(Yu[row_of[x]]) for x in X]
@@ -158,7 +174,8 @@ def fz_function(input_path, model, input_names, output_names, calculators=None,
             to run the cases of a sample in parallel.
         results_dir: parent directory; each sample evaluation writes ``batch_NNNN/``.
         on_failure: ``"raise"`` (default) raises ``FzFunctionError`` when a case has no
-            output; ``"nan"`` returns NaN for it (most OpenTURNS algorithms reject NaN:
+            output or a status other than ``"done"`` (even if it wrote outputs); ``"nan"``
+            returns NaN for it (most OpenTURNS algorithms reject NaN:
             filter the sample before using it).
         reuse: if True, every batch also looks up the previous batches with
             ``cache://<results_dir>/batch_*`` before computing.

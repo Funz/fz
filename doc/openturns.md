@@ -56,8 +56,8 @@ Complete script: `examples/openturns/sobol_demo.py` (Ishigami function as a bash
 | Directories | Each call writes `results_dir/batch_NNNN/`. Numbering continues from the directories already on disk (also across Python sessions); an existing directory is never reused. |
 | Repeated points | `fzr` refuses duplicate rows: each distinct point is run once and its result is copied to the repeated rows. |
 | Case names | `case_naming="hash"` by default (names built from full-precision floats exceed filename limits once there are many inputs). Override with `case_naming=...`. |
-| Failed case | `on_failure="raise"` (default) raises `FzFunctionError` with the status and error of the first failed cases. `on_failure="nan"` returns NaN; most OpenTURNS algorithms reject NaN, so filter the sample first. |
-| Reuse | `reuse=True` adds `cache://results_dir/batch_*` before the calculators: a point already computed in an earlier batch is not rerun. `ot.MemoizeFunction(f)` does the same in memory only. |
+| Failed case | A case fails when an output is missing or its status is not `done` (a code can write outputs and still exit non-zero). `on_failure="raise"` (default) raises `FzFunctionError` with the status and error of the first failed cases. `on_failure="nan"` returns NaN; most OpenTURNS algorithms reject NaN, so filter the sample first. |
+| Reuse | `reuse=True` adds `cache://results_dir/batch_*` before the calculators (also before the default ones when `calculators=None`): a point already computed in an earlier batch is not rerun. `ot.MemoizeFunction(f)` does the same in memory only. |
 | Copies | OpenTURNS deep-copies the Python callable when it clones a function (many algorithms do). Copies share the batch counter and numbering. |
 | Extra arguments | Other keyword arguments go to `fzr` (`timeout`, `input_static`, `callbacks`, `case_naming`). |
 

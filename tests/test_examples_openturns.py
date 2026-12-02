@@ -54,7 +54,8 @@ def linear_code():
 
 
 def _f(**kw):
-    kw.setdefault("calculators", ["sh://bash calc.sh"] * 4)
+    if "calculators" not in kw:
+        kw["calculators"] = ["sh://bash calc.sh"] * 4
     return bridge.fz_function("input.txt", MODEL, ["x1", "x2"], ["y", "z"], **kw)
 
 
@@ -105,6 +106,17 @@ def test_failure_nan(linear_code):
     assert list(Y[1]) == pytest.approx([0.3, 0.01])
 
 
+def test_failed_status_with_outputs_is_a_failure(linear_code):
+    # The code writes its outputs, then exits non-zero: fzr parses them but keeps the
+    # failed status. They must not reach OpenTURNS as valid values.
+    Path("calc.sh").write_bytes((Path("calc.sh").read_bytes().decode().replace(
+        "if (a > 0.9) exit 1; ", "") + "exit 3\n").encode())
+    with pytest.raises(Exception, match="failed or without output"):
+        _f()([0.1, 0.2])
+    Y = _f(on_failure="nan")([[0.1, 0.2], [0.3, 0.4]])
+    assert all(v != v for y in Y for v in y)
+
+
 def test_invalid_arguments():
     with pytest.raises(ValueError):
         bridge.fz_function("input.txt", MODEL, ["x1"], ["y"], on_failure="ignore")
@@ -136,6 +148,20 @@ def test_reuse_reads_previous_batches(linear_code):
     assert linear_code() == 5
     Y2 = f(X)
     assert linear_code() == 5  # all from cache://results_ot/batch_*
+    assert [list(y) for y in Y2] == [list(y) for y in Y1]
+
+
+def test_reuse_with_default_calculators(linear_code):
+    # calculators=None: fzr's default (aliases in .fz/calculators/) must still run behind
+    # the cache of the previous batches.
+    Path(".fz/calculators").mkdir(parents=True)
+    Path(".fz/calculators/local.json").write_text('{"uri": "sh://bash calc.sh"}')
+    f = _f(calculators=None, reuse=True)
+    X = _uniform_sample(3)
+    Y1 = f(X)
+    assert linear_code() == 3
+    Y2 = f(X)
+    assert linear_code() == 3
     assert [list(y) for y in Y2] == [list(y) for y in Y1]
 
 
