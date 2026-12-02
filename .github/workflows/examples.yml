@@ -31,11 +31,14 @@ jobs:
         python -m pip install --upgrade pip
         pip install -e .
         pip install pandas pytest pytest-cov scipy numpy matplotlib
+        # OpenTURNS coupling prototype (examples/openturns, tests/test_examples_openturns.py)
+        pip install openturns
 
     - name: Run example tests
       run: |
         # Run all test_examples_*.py files
         # Note: Modelica and Telemac tests will be skipped if dependencies (omc, docker) are not available
+        # test_examples_openturns.py is skipped if openturns is not installed (installed above)
         pytest tests/test_examples_*.py tests/test_examples_scripts.py -v --tb=short -m "not slow" --cov=fz --cov-report=xml
 
     - name: Upload coverage to Codecov

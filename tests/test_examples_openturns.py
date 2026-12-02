@@ -150,7 +150,6 @@ def test_openturns_algorithm_on_fz_function(linear_code):
     assert list(coefs) == pytest.approx([0.0, 1.0, 2.0], abs=1e-9)
 
 
-@pytest.mark.slow
 def test_sobol_demo_runs(tmp_path):
     r = subprocess.run(
         [sys.executable, str(EXAMPLE_DIR / "sobol_demo.py"), "--size", "20",
