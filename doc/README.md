@@ -182,6 +182,7 @@ doc/
 ├── formulas-and-interpreters.md        # Formula evaluation (Python/R)
 ├── parallel-and-caching.md             # Parallel execution and caching
 ├── fzd_content_format.md               # fzd analysis content formats
+├── openturns.md                        # OpenTURNS coupling (prototype)
 ├── quick-examples.md                   # Common patterns and examples
 ├── limitations.md                      # Constraints, limits and pitfalls
 ├── mcp-server.md                       # fz-mcp server for AI agents

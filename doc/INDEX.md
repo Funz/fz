@@ -38,6 +38,7 @@ files when no page existed.
 | Parallelism, retries, caching, progress callbacks, performance tips | parallel-and-caching.md |
 | Examples and notebooks | quick-examples.md |
 | Custom `fzd` algorithms | custom-algorithms.md |
+| OpenTURNS coupling (prototype) | openturns.md |
 | Configuration (environment variables, timeouts, manifest); shell path | configuration.md, shell-path.md |
 | Installing plugins | installing-models.md |
 | Interrupt handling | interrupt-handling.md |
@@ -190,6 +191,7 @@ exists in the code and that all relative links in `doc/` resolve.
 | Temperature sweep | quick-examples.md | "Pattern 1: Temperature Sweep" |
 | Grid search | quick-examples.md | "Pattern 2: Grid Search (2D Parameter Space)" |
 | Sensitivity analysis | quick-examples.md | "Pattern 3: Sensitivity Analysis" |
+| Sobol' indices, UQ with OpenTURNS | openturns.md | "Usage" |
 | Monte Carlo | quick-examples.md | "Pattern 4: Monte Carlo Simulation" |
 | Design of experiments | quick-examples.md | "Pattern 5: Design of Experiments (DOE)" |
 | Convergence study | quick-examples.md | "Pattern 6: Convergence Study" |
