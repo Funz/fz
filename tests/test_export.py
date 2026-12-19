@@ -335,3 +335,22 @@ def test_method_column(results, tmp_path):
     df = export(results, tmp_path / "dry", mode="symlink", dry_run=True)
     assert set(df.method) == {"symlink"}
     assert list(df.columns[:5]) == ["case", "file", "source", "target", "method"]
+
+
+def test_default_is_copy_not_link(results, tmp_path):
+    """Copies by default (Python and CLI); links only with mode="symlink" / --symlink."""
+    import inspect
+
+    assert inspect.signature(export).parameters["mode"].default == "copy"
+    out = tmp_path / "flat"
+    df = export(results, out, include="output.txt")
+    assert set(df.method) == {"copy"}
+    r = _run_cli("export", str(results), str(tmp_path / "flat_cli"), "--include", "output.txt",
+                 "-f", "json", cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert {d["method"] for d in json.loads(r.stdout)} == {"copy"}
+    for d in (out, tmp_path / "flat_cli"):
+        for p in d.iterdir():
+            assert p.is_file() and not p.is_symlink()
+            src = results / p.name.split("_", 1)[0] / "output.txt"
+            assert not os.path.samefile(p, src)
