@@ -32,6 +32,7 @@ files when no page existed.
 | Features | overview.md |
 | Installation, extended quick start | installation.md, quick-start.md |
 | Command line (`fzi`, `fzc`, `fzo`, `fzr`, `fzl`, `fzd`, `fz install`) | cli-usage.md |
+| Flat export of results (`fz export`, `fz.export`) | exporting-results.md |
 | Python API, factorial vs non-factorial designs, output type casting | core-functions.md |
 | Model definition, formulas, old Funz syntax | model-definition.md, syntax-guide.md, formulas-and-interpreters.md |
 | Calculators (sh, ssh, slurm, funz, cache, aliases, model compatibility) | calculators.md |
@@ -255,6 +256,7 @@ exists in the code and that all relative links in `doc/` resolve.
 | Use caching | calculators.md → "Cache Calculator" |
 | Debug my calculation | quick-examples.md → "Troubleshooting Examples" |
 | Avoid filename length limits with many variables | core-functions.md → "fzr" → `case_naming` |
+| Put all result files in one directory (`<case>_<file>`) | exporting-results.md |
 | Share a large/static file across all cases without duplicating it | core-functions.md → "fzr" → `input_static` |
 
 ## Configuration & Advanced Topics
@@ -310,5 +312,6 @@ Quick keyword search:
 - **Retry**: parallel-and-caching.md → "Retry Mechanism"
 - **Performance**: parallel-and-caching.md → "Performance Optimization"
 - **case_naming / FZ_CASE_NAMING**: core-functions.md → "fzr"
+- **fz export / flat layout**: exporting-results.md
 - **cases.csv manifest**: core-functions.md → "fzo" → "Automatic Variable Extraction"
 - **input_static**: core-functions.md → "fzr" → `input_static`

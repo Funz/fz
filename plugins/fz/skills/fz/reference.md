@@ -183,6 +183,13 @@ fz.uninstall_algorithm(algorithm_name, global_uninstall=False)
 fz.list_installed_algorithms(global_list=False)
 # short aliases: fz.install(model), fz.uninstall(model), fz.list_models()
 
+fz.export(results_dir="results", export_dir="export", name="{case}_{file}",
+          include=None, exclude=None, mode="copy", overwrite=False, dry_run=False)
+# -> DataFrame (case, file, source, target, <variables>): copies every case's files
+#    into one directory; name placeholders {case} {index} {file} {name} {stem} {ext}
+#    and the case variables ({x:.2f} works). Results dir untouched; collisions or
+#    existing targets (without overwrite) raise before anything is written.
+
 fz.discover_funz_servers(udp_port, listen_duration=10.0, stop_when=None)
 # -> list of Funz calculators broadcasting on that UDP port (the funz:// port)
 ```
@@ -196,6 +203,8 @@ Every Python function has a CLI twin: `fzi`, `fzc`, `fzo`, `fzr`, `fzl`, `fzd`
 to `https://github.com/Funz/fz-<name>` (official wrappers, e.g. `fz-modelica`; browse
 <https://github.com/orgs/Funz/repositories?q=fz->), and the install provides the model JSON
 plus calculator script/alias. `fz uninstall model|algorithm <name>` removes them.
+`fz export [results_dir] [export_dir]` (Python `fz.export`) copies each case's files into
+one directory as `<case>_<file>` (flat layout; the results directory is not changed).
 
 Flags per command:
 
@@ -208,6 +217,8 @@ fzr  [input_path]  --input_path/-i  --model/-m  --input_variables/-v  --results_
 fzl  --models/-m  --calculators/-c  --check  --format/-f
 fzd  --input_dir/-i  --input_vars/-v  --model/-m  --output_expression/-e
      --algorithm/-a  --results_dir/-r  --calculators/-c  --options/-o  --input_static
+fz export [results_dir] [export_dir]  --results_dir/-r  --export_dir/-o  --name/-n
+     --include  --exclude  --symlink  --overwrite  --dry_run  --format/-f
 ```
 
 `--input_static` (fzi/fzc/fzr/fzd): a static file path, or an inline JSON list of paths;

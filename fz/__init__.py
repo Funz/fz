@@ -38,6 +38,7 @@ from .installer import (
     list_installed_algorithms,
 )
 from .runners import discover_funz_servers
+from .export import export
 
 
 def install(model, global_install=False):
@@ -106,4 +107,5 @@ __all__ = [
     "get_config", "reload_config", "print_config",
     "set_interpreter", "get_interpreter",
     "discover_funz_servers",
+    "export",
 ]

@@ -240,6 +240,9 @@ fzr --input_path input.txt --model perfectgas \
   stdout/stderr, so a code file with one of these names ends up with whichever was
   written last. The results root also gets
   `manifest.json` (+ `ro-crate-metadata.json`) for traceability.
+- All files in one directory (`x=1,y=2_output.txt`): `fz export results flat` after the run
+  (`--name '{x}_{y}_{name}'` for custom names, `--dry_run` to preview); keep `fzo` and
+  `cache://` on the original `results/`.
 - Failed cases are retried automatically, on another calculator when there is one (else on
   the same), up to `FZ_MAX_RETRIES` attempts (default 5).
 

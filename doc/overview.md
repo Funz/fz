@@ -187,6 +187,9 @@ results/
 With `case_naming="hash"` or `"index"`, a `cases.csv` at the root maps each case directory to
 its variables.
 
+To get all files in one directory (`x=1,y=2_output.txt`, or any name built from the case
+variables), export the results afterwards: see [Exporting results](exporting-results.md).
+
 ### `log.txt` - execution metadata
 
 ```

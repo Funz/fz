@@ -372,6 +372,20 @@ fz uninstall model perfectgas
 fz uninstall algorithm myalgo
 ```
 
+## fz export
+
+Copy the files of every case of a results directory into one directory, renamed after a
+template (default `{case}_{file}`):
+
+```bash
+fz export results flat
+fz export results flat --name '{x}_{y}_{name}' --include output.txt --exclude .fz_hash
+fz export results flat --dry_run --format json
+```
+
+Options (`--name`, `--include`, `--exclude`, `--symlink`, `--overwrite`, `--dry_run`) and
+placeholders: [Exporting results](exporting-results.md).
+
 ## CLI Options Reference
 
 ### Common Options (all commands)
