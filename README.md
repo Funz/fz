@@ -121,6 +121,8 @@ CLI output is parseable with `--format json`.
 
 Full reference: [Python API](doc/core-functions.md) and [CLI](doc/cli-usage.md).
 `fz install <name|url>` installs models and algorithms ([details](doc/installing-models.md)).
+`fz export results flat` copies every case's files into one directory as `<case>_<file>`
+([details](doc/exporting-results.md)).
 
 ## Key concepts
 

@@ -121,6 +121,7 @@ Verified list of behaviors that surprise users:
 - `funz-protocol.md` - legacy Java Funz TCP/UDP protocol
 - `shell-path.md` - `FZ_SHELL_PATH` (bash location, Windows)
 - `fzd_content_format.md` - formats of `fzd` analysis content
+- `exporting-results.md` - `fz export`: all case files in one directory (`<case>_<file>`)
 
 ## How to Use This Documentation
 
@@ -182,6 +183,7 @@ doc/
 ├── formulas-and-interpreters.md        # Formula evaluation (Python/R)
 ├── parallel-and-caching.md             # Parallel execution and caching
 ├── fzd_content_format.md               # fzd analysis content formats
+├── exporting-results.md                # fz export: flat copy of a results directory
 ├── openturns.md                        # OpenTURNS coupling (prototype)
 ├── quick-examples.md                   # Common patterns and examples
 ├── limitations.md                      # Constraints, limits and pitfalls

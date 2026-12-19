@@ -917,6 +917,34 @@ def main():
     parser_design.add_argument("--options", "-o", help="Algorithm options (JSON file or inline JSON)")
     _add_input_static_arg(parser_design)
 
+    # export command: copy a results directory to a flat layout
+    parser_export = subparsers.add_parser(
+        "export", help="Export case files to one flat directory (<case>_<file> by default)")
+    parser_export.add_argument("results_dir_pos", nargs="?", default=None, metavar="results_dir",
+                               help="Results directory written by fzr, fzc or fzd")
+    parser_export.add_argument("export_dir_pos", nargs="?", default=None, metavar="export_dir",
+                               help="Destination directory (default: export)")
+    parser_export.add_argument("--results_dir", "--results", "-r", dest="results_dir", default=None,
+                               help="Results directory (alternative to positional)")
+    parser_export.add_argument("--export_dir", "--output", "-o", dest="export_dir", default=None,
+                               help="Destination directory (alternative to positional, default: export)")
+    parser_export.add_argument("--name", "-n", default="{case}_{file}",
+                               help="File name template: {case}, {index}, {file}, {name}, {stem}, {ext} "
+                                    "and the case variables, e.g. '{x}_{y}_{name}' or "
+                                    "'{stem}/case{index:03d}{ext}' (default: '{case}_{file}')")
+    parser_export.add_argument("--include", action="append", default=None, metavar="PATTERN",
+                               help="Only export files matching this glob pattern (repeatable)")
+    parser_export.add_argument("--exclude", action="append", default=None, metavar="PATTERN",
+                               help="Skip files matching this glob pattern (repeatable), e.g. '.fz_hash'")
+    parser_export.add_argument("--symlink", action="store_true",
+                               help="Link instead of copying: symbolic links if possible, else hard links, "
+                                    "else copies (a warning says which)")
+    parser_export.add_argument("--overwrite", action="store_true",
+                               help="Replace files that already exist in the export directory")
+    parser_export.add_argument("--dry_run", "--dry-run", dest="dry_run", action="store_true",
+                               help="Print the source -> target mapping without writing anything")
+    _add_format_arg(parser_export)
+
     # list command (fzl)
     parser_list = subparsers.add_parser("list", help="List installed models and calculators")
     parser_list.add_argument("--models", "-m", default="*",
@@ -1036,6 +1064,24 @@ def main():
 
             if 'analysis' in result and 'text' in result['analysis']:
                 print(result['analysis']['text'])
+
+        elif args.command == "export":
+            from .exporter import export as export_func
+            if args.results_dir and args.results_dir_pos and args.results_dir != args.results_dir_pos:
+                parser.error("results_dir given twice: positional and --results_dir")
+            if args.export_dir and args.export_dir_pos and args.export_dir != args.export_dir_pos:
+                parser.error("export_dir given twice: positional and --export_dir")
+            result = export_func(
+                args.results_dir or args.results_dir_pos or "results",
+                args.export_dir or args.export_dir_pos or "export",
+                name=args.name,
+                include=args.include,
+                exclude=args.exclude,
+                mode="symlink" if args.symlink else "copy",
+                overwrite=args.overwrite,
+                dry_run=args.dry_run,
+            )
+            print(format_output(result, args.format))
 
         elif args.command == "install":
             if args.install_type == "model":
