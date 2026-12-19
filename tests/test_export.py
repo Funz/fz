@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import fz
-from fz.export import export
+from fz.exporter import export
 
 
 def _case(root: Path, name: str, variables=None, files=None, marker="info.txt"):
@@ -283,3 +283,55 @@ def test_target_is_existing_directory(results, tmp_path):
     with pytest.raises(FileExistsError, match="directory"):
         export(results, out, overwrite=True)
     assert _ls(out) == []
+
+
+def test_symlink_mode_works_on_every_platform(results, tmp_path):
+    """--symlink never fails for lack of symlink support: it falls back per file."""
+    out = tmp_path / "flat"
+    df = export(results, out, mode="symlink", include="output.txt")
+    assert set(df.method) <= {"symlink", "hardlink", "copy"}
+    assert (out / "x=1,y=2_output.txt").read_text() == "x=1,y=2 output"
+
+
+def test_symlink_falls_back_to_hardlink(results, tmp_path, monkeypatch):
+    def no_symlink(*a, **k):
+        raise OSError("symbolic link privilege not held")
+
+    monkeypatch.setattr(os, "symlink", no_symlink)
+    out = tmp_path / "flat"
+    df = export(results, out, mode="symlink", include="output.txt")
+    assert list(df.method) == ["hardlink", "hardlink"]
+    dst = out / "x=1,y=2_output.txt"
+    assert not dst.is_symlink()
+    assert os.path.samefile(dst, results / "x=1,y=2" / "output.txt")
+
+
+def test_symlink_falls_back_to_copy(results, tmp_path, monkeypatch):
+    def fail(*a, **k):
+        raise OSError("not supported")
+
+    monkeypatch.setattr(os, "symlink", fail)
+    monkeypatch.setattr(os, "link", fail)
+    out = tmp_path / "flat"
+    df = export(results, out, mode="symlink", include="output.txt")
+    assert list(df.method) == ["copy", "copy"]
+    dst = out / "x=1,y=2_output.txt"
+    assert dst.read_text() == "x=1,y=2 output"
+    assert not os.path.samefile(dst, results / "x=1,y=2" / "output.txt")
+
+
+def test_fallback_is_reported(results, tmp_path, monkeypatch):
+    fz_export = sys.modules["fz.exporter"]
+    messages = []
+    monkeypatch.setattr(fz_export, "log_warning", messages.append)
+    monkeypatch.setattr(os, "symlink", lambda *a, **k: (_ for _ in ()).throw(OSError("no")))
+    export(results, tmp_path / "flat", mode="symlink", include="output.txt")
+    assert any("2 file(s): hardlink used instead" in m for m in messages)
+
+
+def test_method_column(results, tmp_path):
+    df = export(results, tmp_path / "flat", include="output.txt")
+    assert list(df.method) == ["copy", "copy"]
+    df = export(results, tmp_path / "dry", mode="symlink", dry_run=True)
+    assert set(df.method) == {"symlink"}
+    assert list(df.columns[:5]) == ["case", "file", "source", "target", "method"]

@@ -937,7 +937,8 @@ def main():
     parser_export.add_argument("--exclude", action="append", default=None, metavar="PATTERN",
                                help="Skip files matching this glob pattern (repeatable), e.g. '.fz_hash'")
     parser_export.add_argument("--symlink", action="store_true",
-                               help="Create symbolic links instead of copies")
+                               help="Link instead of copying: symbolic links if possible, else hard links, "
+                                    "else copies (a warning says which)")
     parser_export.add_argument("--overwrite", action="store_true",
                                help="Replace files that already exist in the export directory")
     parser_export.add_argument("--dry_run", "--dry-run", dest="dry_run", action="store_true",
@@ -1065,7 +1066,7 @@ def main():
                 print(result['analysis']['text'])
 
         elif args.command == "export":
-            from .export import export as export_func
+            from .exporter import export as export_func
             if args.results_dir and args.results_dir_pos and args.results_dir != args.results_dir_pos:
                 parser.error("results_dir given twice: positional and --results_dir")
             if args.export_dir and args.export_dir_pos and args.export_dir != args.export_dir_pos:

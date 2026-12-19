@@ -185,7 +185,8 @@ fz.list_installed_algorithms(global_list=False)
 
 fz.export(results_dir="results", export_dir="export", name="{case}_{file}",
           include=None, exclude=None, mode="copy", overwrite=False, dry_run=False)
-# -> DataFrame (case, file, source, target, <variables>): copies every case's files
+# -> DataFrame (case, file, source, target, method, <variables>): copies every case's files
+#    (mode="symlink": symbolic link, else hard link, else copy, per file; `method` says which)
 #    into one directory; name placeholders {case} {index} {file} {name} {stem} {ext}
 #    and the case variables ({x:.2f} works). Results dir untouched; collisions or
 #    existing targets (without overwrite) raise before anything is written.

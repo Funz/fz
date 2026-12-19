@@ -39,12 +39,13 @@ print(df[["case", "source", "target"]])
 | `name` | `--name`/`-n` | `"{case}_{file}"` | Template of each file's path in `export_dir` (below) |
 | `include` | `--include` (repeatable) | all files | Glob pattern(s), matched against the file's path in its case and its base name |
 | `exclude` | `--exclude` (repeatable) | none | Glob pattern(s) to skip; applied after `include` |
-| `mode` | `--symlink` | `"copy"` | `"copy"` or `"symlink"` (absolute links to the results; needs symlink rights on Windows) |
+| `mode` | `--symlink` | `"copy"` | `"copy"`, or `"symlink"`: links instead of copies (see [Links instead of copies](#links-instead-of-copies)) |
 | `overwrite` | `--overwrite` | `False` | Replace existing files in `export_dir` |
 | `dry_run` | `--dry_run` | `False` | Return the mapping, write nothing |
 
 It returns a DataFrame with one row per file: `case`, `file`, `source` (relative to
-`results_dir`), `target` (relative to `export_dir`), then the case variables. The CLI prints
+`results_dir`), `target` (relative to `export_dir`), `method` (`copy`, `symlink` or
+`hardlink`: what was done for that file), then the case variables. The CLI prints
 it in the format given by `--format` (`json`, `csv`, `html`, `markdown`, `table`).
 
 ## Name template
@@ -85,6 +86,30 @@ writes it). With `fzc` output and hash or index naming, there are no variables: 
 - All files of a case are exported, the fz files (`.fz_hash`, `info.txt`, `log.txt`,
   `history.txt`, `out.txt`, `err.txt`) included. Use `--exclude` to leave them out.
 - If `export_dir` is inside `results_dir`, it is skipped. It may not contain `results_dir`.
+
+## Links instead of copies
+
+`--symlink` (Python: `mode="symlink"`) avoids duplicating large outputs. For each file, fz
+tries in this order:
+
+1. a **symbolic link** to the absolute path of the file in `results_dir`;
+2. if that fails, a **hard link**: on Windows without the symlink privilege (Developer
+   Mode or administrator), or on a file system without symbolic links;
+3. if that fails too, a **copy**: `export_dir` on another file system or drive, or a
+   network share without links.
+
+A warning gives the number of files that fell back, and the `method` column tells, per
+file, what was done. The export never fails for lack of link support.
+
+Consequences:
+
+- Symbolic links break if `results_dir` is moved or deleted. Since they are absolute,
+  moving `export_dir` alone is fine.
+- A hard link is the same file under two names: it survives deleting `results_dir`, but
+  editing the exported file in place also changes the result file. Treat exported files as
+  read-only.
+- Tools that do not follow symbolic links (some archivers, `rsync` without `-L`) copy the
+  links, not the data.
 
 ## Safety checks
 

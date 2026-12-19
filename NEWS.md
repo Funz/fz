@@ -6,7 +6,8 @@
   results directory into one directory, named `<case>_<file>` by default
   (`x=1,y=2_output.txt`). `--name` sets the name from a template (`{case}`, `{index}`,
   `{file}`, `{name}`, `{stem}`, `{ext}` and the case variables, e.g. `'{x}_{y}_{name}'`);
-  `--include`/`--exclude` filter files, `--symlink` links instead of copying,
+  `--include`/`--exclude` filter files, `--symlink` links instead of copying (symbolic
+  links when possible, else hard links, else copies, with a warning),
   `--dry_run` prints the mapping. The results directory is left unchanged. See
   `doc/exporting-results.md` (#118).
 - Prototype OpenTURNS coupling (`examples/openturns/`, not part of the API): an fz model

@@ -125,6 +125,27 @@ def _safe_target(export_dir: Path, rel_name: str, template: str) -> Path:
     return export_dir / Path(rel_name)
 
 
+def _link(src: Path, dst: Path) -> str:
+    """Link dst to src: symbolic link if possible, else hard link, else copy.
+
+    Returns the method used: "symlink", "hardlink" or "copy". Symbolic links fail
+    on Windows without the symlink privilege (Developer Mode) and on some file
+    systems; hard links fail across file systems and on some network shares.
+    """
+    try:
+        os.symlink(src, dst)
+        return "symlink"
+    except (OSError, NotImplementedError):
+        pass
+    try:
+        os.link(src, dst)
+        return "hardlink"
+    except (OSError, NotImplementedError, AttributeError):
+        pass
+    shutil.copy2(src, dst)
+    return "copy"
+
+
 def _as_list(value, arg: str) -> List[str]:
     if value is None:
         return []
@@ -166,16 +187,19 @@ def export(
         include: Glob pattern(s); only files whose relative path or base name match
                  one of them are exported (default: all files).
         exclude: Glob pattern(s) of files to skip (e.g. ``".fz_hash"``).
-        mode: ``"copy"`` (default) or ``"symlink"`` (absolute symbolic links to the
-              results; needs symlink support on Windows).
+        mode: ``"copy"`` (default) or ``"symlink"``: absolute symbolic links to the
+              results when possible, else hard links (same file, no extra space;
+              changing one changes the other), else copies, per file. A warning
+              tells how many files fell back; the ``method`` column says which.
         overwrite: Replace existing files in export_dir (default False: an existing
                    target is an error and nothing is written).
         dry_run: Compute and return the mapping without writing anything.
 
     Returns:
         pandas DataFrame, one row per exported file, columns ``case``, ``file``,
-        ``source``, ``target`` (paths relative to results_dir and export_dir), then the
-        case variables.
+        ``source``, ``target`` (paths relative to results_dir and export_dir),
+        ``method`` (``"copy"``, ``"symlink"`` or ``"hardlink"``; with dry_run, the
+        requested mode), then the case variables.
 
     Raises:
         TypeError: If arguments have invalid types
@@ -256,6 +280,7 @@ def export(
                     "file": rel,
                     "source": src.relative_to(root).as_posix(),
                     "target": target.relative_to(dest).as_posix(),
+                    "method": mode,
                     **variables,
                     "_src": src,
                     "_dst": target,
@@ -292,13 +317,23 @@ def export(
             if dst.is_symlink() or dst.is_file():
                 dst.unlink()
             if mode == "symlink":
-                os.symlink(row["_src"], dst)
+                row["method"] = _link(row["_src"], dst)
             else:
                 shutil.copy2(row["_src"], dst)
+        if mode == "symlink":
+            fallback = {}
+            for row in rows:
+                if row["method"] != "symlink":
+                    fallback[row["method"]] = fallback.get(row["method"], 0) + 1
+            if fallback:
+                log_warning(
+                    "Symbolic links not available for "
+                    + ", ".join(f"{n} file(s): {m} used instead" for m, n in sorted(fallback.items()))
+                )
         log_info(f"Exported {len(rows)} file(s) from {len(case_dirs)} case(s) to {dest}")
 
     for row in rows:
         del row["_src"], row["_dst"]
     if not rows:
-        return pd.DataFrame(columns=["case", "file", "source", "target"])
+        return pd.DataFrame(columns=["case", "file", "source", "target", "method"])
     return pd.DataFrame(rows)

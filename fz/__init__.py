@@ -38,7 +38,7 @@ from .installer import (
     list_installed_algorithms,
 )
 from .runners import discover_funz_servers
-from .export import export
+from .exporter import export
 
 
 def install(model, global_install=False):
